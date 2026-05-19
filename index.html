@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<!-- saved from url=(0051)file:///C:/Users/user/Downloads/love_website_1.html -->
+<html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>For You 💕</title>
+<link href="./For You 💕_files/css2" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #0d0a0e;
+    font-family: 'Lora', serif;
+    overflow: hidden;
+    height: 100vh;
+    width: 100vw;
+    cursor: none;
+  }
+
+  /* Custom cursor */
+  .cursor {
+    position: fixed;
+    width: 12px; height: 12px;
+    background: #f9c8d4;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%, -50%);
+    transition: transform 0.1s ease;
+    mix-blend-mode: screen;
+  }
+  .cursor-trail {
+    position: fixed;
+    width: 6px; height: 6px;
+    background: #e88fa2;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9998;
+    transform: translate(-50%, -50%);
+    opacity: 0.5;
+    transition: all 0.25s ease;
+    mix-blend-mode: screen;
+  }
+
+  /* Floating petals */
+  .petal {
+    position: fixed;
+    pointer-events: none;
+    z-index: 1;
+    animation: fall linear infinite;
+    opacity: 0;
+  }
+  @keyframes fall {
+    0% { transform: translateY(-20px) rotate(0deg); opacity: 0.7; }
+    100% { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+  }
+
+  /* Slides container */
+  .slides {
+    position: relative;
+    width: 100%;
+    height: 100vh;
+  }
+
+  .slide {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transition: opacity 1.2s ease;
+    pointer-events: none;
+  }
+  .slide.active {
+    opacity: 1;
+    pointer-events: all;
+  }
+
+  /* Slide backgrounds */
+  .slide-bg {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    transition: opacity 1.2s ease;
+  }
+  .slide:nth-child(1) .slide-bg { background: radial-gradient(ellipse at 30% 60%, #3a0a1e 0%, #0d0a0e 70%); }
+  .slide:nth-child(2) .slide-bg { background: radial-gradient(ellipse at 70% 40%, #0a1a2e 0%, #0d0a0e 70%); }
+  .slide:nth-child(3) .slide-bg { background: radial-gradient(ellipse at 40% 70%, #1a0a2e 0%, #0d0a0e 70%); }
+  .slide:nth-child(4) .slide-bg { background: radial-gradient(ellipse at 60% 30%, #0a2a1a 0%, #0d0a0e 70%); }
+  .slide:nth-child(5) .slide-bg { background: radial-gradient(ellipse at 50% 50%, #2a1a0a 0%, #0d0a0e 70%); }
+  .slide:nth-child(6) .slide-bg { background: radial-gradient(ellipse at 35% 65%, #2a0a0a 0%, #0d0a0e 70%); }
+  .slide:nth-child(7) .slide-bg { background: radial-gradient(ellipse at 65% 45%, #0a2a2a 0%, #0d0a0e 70%); }
+  .slide:nth-child(8) .slide-bg { background: radial-gradient(ellipse at 45% 55%, #1a2a0a 0%, #0d0a0e 70%); }
+  .slide:nth-child(9) .slide-bg { background: radial-gradient(ellipse at 55% 35%, #2a0a2a 0%, #0d0a0e 70%); }
+  .slide:nth-child(10) .slide-bg { background: radial-gradient(ellipse at 40% 60%, #0a1a3a 0%, #0d0a0e 70%); }
+
+  /* Slide layout */
+  .slide-inner {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: 60px;
+    padding: 40px;
+    max-width: 1100px;
+    width: 100%;
+  }
+
+  /* Photo frame */
+  .photo-frame {
+    flex-shrink: 0;
+    position: relative;
+  }
+
+  .photo-frame::before {
+    content: '';
+    position: absolute;
+    inset: -8px;
+    border: 1.5px solid rgba(249, 200, 212, 0.3);
+    border-radius: 12px;
+    animation: borderGlow 3s ease-in-out infinite;
+  }
+  @keyframes borderGlow {
+    0%, 100% { box-shadow: 0 0 20px rgba(249, 200, 212, 0.1); }
+    50% { box-shadow: 0 0 40px rgba(249, 200, 212, 0.25); }
+  }
+
+  .photo {
+    width: 500px;
+    height: 600px;
+    object-fit: cover;
+    border-radius: 8px;
+    display: block;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Dummy photo placeholder */
+  .photo-placeholder {
+    width: 500px;
+    height: 600px;
+    border-radius: 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+    font-family: 'Playfair Display', serif;
+    color: rgba(255,255,255,0.6);
+    font-size: 14px;
+    letter-spacing: 1px;
+  }
+  .photo-placeholder .photo-icon {
+    font-size: 52px;
+    margin-bottom: 14px;
+    opacity: 0.5;
+  }
+  .photo-placeholder .photo-label {
+    font-style: italic;
+    opacity: 0.5;
+    text-align: center;
+    line-height: 1.6;
+    padding: 0 20px;
+  }
+
+  /* Each placeholder has a unique gradient */
+  .slide:nth-child(1) .photo-placeholder { background: linear-gradient(135deg, #2a0f1c, #4a1a2e); }
+  .slide:nth-child(2) .photo-placeholder { background: linear-gradient(135deg, #0f1a2a, #1a2e4a); }
+  .slide:nth-child(3) .photo-placeholder { background: linear-gradient(135deg, #1a0f2a, #2e1a4a); }
+  .slide:nth-child(4) .photo-placeholder { background: linear-gradient(135deg, #0f2a1a, #1a4a2e); }
+  .slide:nth-child(5) .photo-placeholder { background: linear-gradient(135deg, #2a1a0f, #4a2e1a); }
+  .slide:nth-child(6) .photo-placeholder { background: linear-gradient(135deg, #2a0f0f, #4a1a1a); }
+  .slide:nth-child(7) .photo-placeholder { background: linear-gradient(135deg, #0f2a2a, #1a4a4a); }
+  .slide:nth-child(8) .photo-placeholder { background: linear-gradient(135deg, #1a2a0f, #2a4a1a); }
+  .slide:nth-child(9) .photo-placeholder { background: linear-gradient(135deg, #2a0f2a, #4a1a4a); }
+  .slide:nth-child(10) .photo-placeholder { background: linear-gradient(135deg, #0f1a3a, #1a2a5a); }
+
+  /* Text content */
+  .slide-text {
+    flex: 1;
+    animation: textReveal 1s ease forwards;
+    opacity: 0;
+  }
+  .slide.active .slide-text {
+    animation: textReveal 1.4s 0.4s ease forwards;
+  }
+  @keyframes textReveal {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .slide-number {
+    font-family: 'Lora', serif;
+    font-size: 11px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: rgba(249, 200, 212, 0.45);
+    margin-bottom: 20px;
+  }
+
+  .slide-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 44px;
+    font-weight: 700;
+    color: #f9c8d4;
+    line-height: 1.15;
+    margin-bottom: 24px;
+    text-shadow: 0 0 60px rgba(249, 200, 212, 0.15);
+  }
+
+  .slide-title em {
+    font-style: italic;
+    color: #f5a3b8;
+  }
+
+  .slide-quote {
+    font-family: 'Lora', serif;
+    font-size: 17px;
+    line-height: 1.85;
+    color: rgba(255, 240, 245, 0.75);
+    border-left: 1.5px solid rgba(249, 200, 212, 0.35);
+    padding-left: 20px;
+    margin-bottom: 28px;
+    font-style: italic;
+  }
+
+  .slide-caption {
+    font-family: 'Lora', serif;
+    font-size: 13px;
+    color: rgba(249, 200, 212, 0.4);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  /* Final proposal slide */
+  .slide.proposal {
+    flex-direction: column;
+    text-align: center;
+  }
+  .slide.proposal .slide-inner {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 0;
+  }
+
+  .proposal-heart {
+    font-size: 72px;
+    animation: heartbeat 1.2s ease-in-out infinite;
+    margin-bottom: 30px;
+    display: block;
+    filter: drop-shadow(0 0 30px rgba(249, 100, 130, 0.5));
+  }
+  @keyframes heartbeat {
+    0%, 100% { transform: scale(1); }
+    14% { transform: scale(1.1); }
+    28% { transform: scale(1); }
+    42% { transform: scale(1.05); }
+    56% { transform: scale(1); }
+  }
+
+  .proposal-question {
+    font-family: 'Playfair Display', serif;
+    font-size: 54px;
+    font-weight: 700;
+    color: #f9c8d4;
+    line-height: 1.2;
+    margin-bottom: 16px;
+    text-shadow: 0 0 80px rgba(249, 200, 212, 0.3);
+  }
+
+  .proposal-sub {
+    font-family: 'Lora', serif;
+    font-style: italic;
+    font-size: 20px;
+    color: rgba(249, 200, 212, 0.6);
+    margin-bottom: 50px;
+    letter-spacing: 1px;
+  }
+
+  /* Sparkle animation for proposal */
+  .sparkle {
+    position: relative;
+    display: inline-block;
+  }
+  .sparkle::before {
+    content: '✨';
+    position: absolute;
+    top: -10px;
+    left: -10px;
+    font-size: 16px;
+    animation: sparkle 2s ease-in-out infinite;
+    opacity: 0;
+  }
+  .sparkle::after {
+    content: '✨';
+    position: absolute;
+    top: -10px;
+    right: -10px;
+    font-size: 16px;
+    animation: sparkle 2s ease-in-out infinite 0.5s;
+    opacity: 0;
+  }
+  @keyframes sparkle {
+    0%, 100% { opacity: 0; transform: scale(0.5); }
+    50% { opacity: 1; transform: scale(1); }
+  }
+
+  .proposal-again {
+    font-size: 28px;
+    font-weight: bold;
+    color: #f9c8d4;
+  }
+
+  .proposal-buttons {
+    display: flex;
+    gap: 20px;
+    justify-content: center;
+  }
+
+  .btn-yes {
+    background: linear-gradient(135deg, #c8365a, #e8547a);
+    color: white;
+    border: none;
+    padding: 16px 48px;
+    font-family: 'Lora', serif;
+    font-size: 18px;
+    font-style: italic;
+    border-radius: 50px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 8px 32px rgba(200, 54, 90, 0.4);
+    letter-spacing: 1px;
+  }
+  .btn-yes:hover {
+    transform: scale(1.06) translateY(-2px);
+    box-shadow: 0 14px 44px rgba(200, 54, 90, 0.55);
+  }
+
+  .btn-no {
+    background: transparent;
+    color: rgba(249, 200, 212, 0.5);
+    border: 1px solid rgba(249, 200, 212, 0.25);
+    padding: 16px 36px;
+    font-family: 'Lora', serif;
+    font-size: 18px;
+    font-style: italic;
+    border-radius: 50px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    letter-spacing: 1px;
+    position: relative;
+  }
+
+  /* Yes celebration overlay */
+  .celebration {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(13, 10, 14, 0.92);
+    z-index: 100;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 40px;
+  }
+  .celebration.show { display: flex; animation: fadeIn 0.8s ease; }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+  .celebration-emoji { font-size: 80px; margin-bottom: 24px; animation: bounce 0.8s ease infinite alternate; }
+  @keyframes bounce { from { transform: translateY(0); } to { transform: translateY(-12px); } }
+
+  .celebration-text {
+    font-family: 'Playfair Display', serif;
+    font-size: 52px;
+    font-weight: 700;
+    color: #f9c8d4;
+    margin-bottom: 16px;
+    text-shadow: 0 0 80px rgba(249, 200, 212, 0.4);
+  }
+  .celebration-sub {
+    font-family: 'Lora', serif;
+    font-size: 20px;
+    font-style: italic;
+    color: rgba(249, 200, 212, 0.65);
+  }
+
+  .close-celebration {
+    position: fixed;
+    top: 40px;
+    right: 40px;
+    background: rgba(249, 200, 212, 0.3);
+    border: 2px solid rgba(249, 200, 212, 0.6);
+    color: #f9c8d4;
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    font-size: 36px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s ease;
+    z-index: 102;
+  }
+  .close-celebration:hover {
+    background: rgba(249, 200, 212, 0.5);
+    transform: scale(1.15);
+    box-shadow: 0 0 20px rgba(249, 200, 212, 0.5);
+  }
+
+  .celebration-image {
+    width: 400px;
+    height: 500px;
+    border-radius: 12px;
+    margin-bottom: 30px;
+    background: linear-gradient(135deg, #2a0f2a, #4a1a4a);
+    border: 2px solid rgba(249, 200, 212, 0.3);
+    object-fit: cover;
+    display: block;
+    animation: slideDown 0.8s ease;
+  }
+  @keyframes slideDown { from { transform: translateY(-50px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+  /* Firecrackers */
+  .firecracker {
+    position: fixed;
+    pointer-events: none;
+    font-size: 50px;
+    z-index: 99;
+    filter: drop-shadow(0 0 10px rgba(255, 200, 0, 0.8));
+  }
+  @keyframes burst {
+    0% {
+      transform: translate(0, 0) scale(0.3);
+      opacity: 1;
+    }
+    25% {
+      transform: translate(0, 0) scale(1.4);
+      opacity: 1;
+    }
+    100% {
+      transform: translate(var(--tx), var(--ty)) scale(0.1);
+      opacity: 0;
+    }
+  }
+
+  /* Navigation */
+  .nav {
+    position: fixed;
+    bottom: 36px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    z-index: 50;
+  }
+
+  .nav-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: rgba(249, 200, 212, 0.25);
+    cursor: pointer;
+    transition: all 0.3s ease;
+    border: none;
+    padding: 0;
+  }
+  .nav-dot.active {
+    background: #f9c8d4;
+    box-shadow: 0 0 10px rgba(249, 200, 212, 0.5);
+    transform: scale(1.4);
+  }
+
+  .nav-arrow {
+    background: none;
+    border: 1px solid rgba(249, 200, 212, 0.2);
+    color: rgba(249, 200, 212, 0.5);
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    transition: all 0.3s ease;
+  }
+  .nav-arrow:hover {
+    border-color: rgba(249, 200, 212, 0.5);
+    color: #f9c8d4;
+    background: rgba(249, 200, 212, 0.08);
+  }
+
+  /* Music toggle */
+  .music-btn {
+    position: fixed;
+    top: 24px;
+    right: 24px;
+    z-index: 50;
+    background: rgba(249, 200, 212, 0.08);
+    border: 1px solid rgba(249, 200, 212, 0.2);
+    color: rgba(249, 200, 212, 0.6);
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s ease;
+    backdrop-filter: blur(8px);
+  }
+  .music-btn:hover {
+    background: rgba(249, 200, 212, 0.15);
+    color: #f9c8d4;
+  }
+
+  /* Stars background */
+  .stars {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+  }
+  .star {
+    position: absolute;
+    background: white;
+    border-radius: 50%;
+    animation: twinkle ease-in-out infinite;
+  }
+  @keyframes twinkle {
+    0%, 100% { opacity: 0.1; }
+    50% { opacity: 0.6; }
+  }
+
+  @media (max-width: 700px) {
+    .slide-inner { flex-direction: column; gap: 28px; padding: 24px 20px; align-items: center; }
+    .photo-placeholder, .photo { width: 320px; height: 400px; }
+    .slide-title { font-size: 30px; }
+    .slide-quote { font-size: 15px; }
+    .proposal-question { font-size: 34px; }
+    .proposal-buttons { flex-direction: column; align-items: center; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Cursor -->
+<div class="cursor" id="cursor" style="left: 1177px; top: 767px;"></div>
+<div class="cursor-trail" id="cursorTrail" style="left: 1177px; top: 767px;"></div>
+
+<!-- Stars -->
+<div class="stars" id="stars"><div class="star" style="width: 0.79996px; height: 0.79996px; top: 50.572%; left: 59.7036%; animation-duration: 2.31866s; animation-delay: 2.9192s;"></div><div class="star" style="width: 1.12142px; height: 1.12142px; top: 98.2377%; left: 65.2474%; animation-duration: 5.1368s; animation-delay: 1.7171s;"></div><div class="star" style="width: 0.747058px; height: 0.747058px; top: 27.1657%; left: 84.1102%; animation-duration: 4.12399s; animation-delay: 3.66913s;"></div><div class="star" style="width: 1.20507px; height: 1.20507px; top: 46.1699%; left: 42.3404%; animation-duration: 2.52959s; animation-delay: 0.0647946s;"></div><div class="star" style="width: 1.91092px; height: 1.91092px; top: 39.0661%; left: 98.4683%; animation-duration: 3.93921s; animation-delay: 2.01674s;"></div><div class="star" style="width: 1.31685px; height: 1.31685px; top: 61.1758%; left: 89.5247%; animation-duration: 3.93496s; animation-delay: 3.18512s;"></div><div class="star" style="width: 1.35387px; height: 1.35387px; top: 89.5754%; left: 35.5166%; animation-duration: 5.09176s; animation-delay: 2.54439s;"></div><div class="star" style="width: 2.25253px; height: 2.25253px; top: 77.3913%; left: 15.5659%; animation-duration: 2.05626s; animation-delay: 3.63058s;"></div><div class="star" style="width: 1.14943px; height: 1.14943px; top: 40.9242%; left: 3.7631%; animation-duration: 5.24716s; animation-delay: 1.97593s;"></div><div class="star" style="width: 1.43961px; height: 1.43961px; top: 89.9536%; left: 74.8864%; animation-duration: 4.60064s; animation-delay: 2.09555s;"></div><div class="star" style="width: 2.03193px; height: 2.03193px; top: 88.3991%; left: 25.9305%; animation-duration: 2.16008s; animation-delay: 1.88022s;"></div><div class="star" style="width: 0.621785px; height: 0.621785px; top: 98.8915%; left: 50.0616%; animation-duration: 5.74438s; animation-delay: 3.97641s;"></div><div class="star" style="width: 1.38079px; height: 1.38079px; top: 68.9054%; left: 92.3884%; animation-duration: 2.12867s; animation-delay: 0.321421s;"></div><div class="star" style="width: 2.35368px; height: 2.35368px; top: 6.48957%; left: 55.6609%; animation-duration: 3.14026s; animation-delay: 0.265153s;"></div><div class="star" style="width: 1.65292px; height: 1.65292px; top: 10.4273%; left: 56.9957%; animation-duration: 3.76994s; animation-delay: 2.34893s;"></div><div class="star" style="width: 1.29285px; height: 1.29285px; top: 2.45554%; left: 3.27929%; animation-duration: 3.43905s; animation-delay: 3.32713s;"></div><div class="star" style="width: 2.43511px; height: 2.43511px; top: 24.2459%; left: 2.26131%; animation-duration: 4.86254s; animation-delay: 2.47009s;"></div><div class="star" style="width: 0.508016px; height: 0.508016px; top: 4.30948%; left: 2.53673%; animation-duration: 5.01013s; animation-delay: 1.37981s;"></div><div class="star" style="width: 1.1064px; height: 1.1064px; top: 42.0152%; left: 89.5538%; animation-duration: 3.99954s; animation-delay: 0.847343s;"></div><div class="star" style="width: 1.39249px; height: 1.39249px; top: 92.8485%; left: 51.5459%; animation-duration: 5.29935s; animation-delay: 1.77825s;"></div><div class="star" style="width: 2.0251px; height: 2.0251px; top: 53.7688%; left: 85.9036%; animation-duration: 4.01984s; animation-delay: 3.79814s;"></div><div class="star" style="width: 0.847619px; height: 0.847619px; top: 63.2532%; left: 50.536%; animation-duration: 2.17511s; animation-delay: 2.7247s;"></div><div class="star" style="width: 2.05792px; height: 2.05792px; top: 89.824%; left: 73.0452%; animation-duration: 2.52049s; animation-delay: 1.28298s;"></div><div class="star" style="width: 0.925452px; height: 0.925452px; top: 35.7112%; left: 92.8149%; animation-duration: 3.33009s; animation-delay: 3.64475s;"></div><div class="star" style="width: 1.93365px; height: 1.93365px; top: 76.4839%; left: 66.401%; animation-duration: 3.92289s; animation-delay: 1.87888s;"></div><div class="star" style="width: 0.937581px; height: 0.937581px; top: 22.25%; left: 85.8222%; animation-duration: 5.08524s; animation-delay: 3.45847s;"></div><div class="star" style="width: 0.872938px; height: 0.872938px; top: 86.1612%; left: 79.1924%; animation-duration: 2.46497s; animation-delay: 3.85984s;"></div><div class="star" style="width: 1.9216px; height: 1.9216px; top: 17.8082%; left: 61.5325%; animation-duration: 2.46658s; animation-delay: 0.438528s;"></div><div class="star" style="width: 1.02936px; height: 1.02936px; top: 57.719%; left: 44.6619%; animation-duration: 3.76146s; animation-delay: 1.46483s;"></div><div class="star" style="width: 1.97579px; height: 1.97579px; top: 35.3784%; left: 40.4364%; animation-duration: 4.88998s; animation-delay: 0.529009s;"></div><div class="star" style="width: 0.793794px; height: 0.793794px; top: 89.7957%; left: 92.9159%; animation-duration: 3.33493s; animation-delay: 1.12232s;"></div><div class="star" style="width: 1.58575px; height: 1.58575px; top: 48.868%; left: 73.6941%; animation-duration: 3.97904s; animation-delay: 0.601208s;"></div><div class="star" style="width: 1.38024px; height: 1.38024px; top: 1.41737%; left: 34.0624%; animation-duration: 5.90439s; animation-delay: 3.54129s;"></div><div class="star" style="width: 1.76706px; height: 1.76706px; top: 23.2105%; left: 24.9391%; animation-duration: 5.2007s; animation-delay: 0.753537s;"></div><div class="star" style="width: 0.813568px; height: 0.813568px; top: 14.0169%; left: 94.0672%; animation-duration: 3.77301s; animation-delay: 3.82659s;"></div><div class="star" style="width: 1.56802px; height: 1.56802px; top: 9.41505%; left: 83.701%; animation-duration: 5.13294s; animation-delay: 2.67852s;"></div><div class="star" style="width: 0.691755px; height: 0.691755px; top: 97.5399%; left: 75.1657%; animation-duration: 5.02224s; animation-delay: 0.705813s;"></div><div class="star" style="width: 0.656607px; height: 0.656607px; top: 21.2938%; left: 74.4733%; animation-duration: 4.46657s; animation-delay: 1.27191s;"></div><div class="star" style="width: 1.56349px; height: 1.56349px; top: 19.1636%; left: 90.5068%; animation-duration: 4.24163s; animation-delay: 2.58028s;"></div><div class="star" style="width: 2.25291px; height: 2.25291px; top: 91.4155%; left: 61.132%; animation-duration: 2.20901s; animation-delay: 0.689343s;"></div><div class="star" style="width: 0.842115px; height: 0.842115px; top: 57.035%; left: 96.1674%; animation-duration: 3.09755s; animation-delay: 3.03969s;"></div><div class="star" style="width: 0.589677px; height: 0.589677px; top: 94.1971%; left: 18.8445%; animation-duration: 2.00351s; animation-delay: 3.40184s;"></div><div class="star" style="width: 0.70221px; height: 0.70221px; top: 51.5714%; left: 27.6934%; animation-duration: 5.71665s; animation-delay: 1.84464s;"></div><div class="star" style="width: 2.21559px; height: 2.21559px; top: 20.485%; left: 16.5149%; animation-duration: 5.09864s; animation-delay: 3.11642s;"></div><div class="star" style="width: 2.36671px; height: 2.36671px; top: 40.5287%; left: 38.3315%; animation-duration: 5.98731s; animation-delay: 1.18169s;"></div><div class="star" style="width: 2.00622px; height: 2.00622px; top: 52.6077%; left: 92.102%; animation-duration: 5.32987s; animation-delay: 3.26292s;"></div><div class="star" style="width: 1.13154px; height: 1.13154px; top: 26.7126%; left: 30.428%; animation-duration: 3.83042s; animation-delay: 3.45758s;"></div><div class="star" style="width: 0.65881px; height: 0.65881px; top: 26.2552%; left: 39.5098%; animation-duration: 2.13175s; animation-delay: 0.556246s;"></div><div class="star" style="width: 2.21204px; height: 2.21204px; top: 7.8151%; left: 21.2263%; animation-duration: 2.88808s; animation-delay: 2.75259s;"></div><div class="star" style="width: 1.19625px; height: 1.19625px; top: 48.8209%; left: 65.6587%; animation-duration: 3.26579s; animation-delay: 2.8755s;"></div><div class="star" style="width: 2.45614px; height: 2.45614px; top: 64.7269%; left: 1.05766%; animation-duration: 4.4189s; animation-delay: 0.427127s;"></div><div class="star" style="width: 1.63452px; height: 1.63452px; top: 21.9441%; left: 15.1892%; animation-duration: 5.23735s; animation-delay: 3.99809s;"></div><div class="star" style="width: 2.06126px; height: 2.06126px; top: 18.6711%; left: 64.7203%; animation-duration: 3.42664s; animation-delay: 0.367094s;"></div><div class="star" style="width: 2.01021px; height: 2.01021px; top: 84.7323%; left: 83.8848%; animation-duration: 2.1709s; animation-delay: 1.80375s;"></div><div class="star" style="width: 2.11313px; height: 2.11313px; top: 56.1531%; left: 51.1429%; animation-duration: 5.64176s; animation-delay: 3.05381s;"></div><div class="star" style="width: 1.1518px; height: 1.1518px; top: 82.5581%; left: 44.1173%; animation-duration: 3.89357s; animation-delay: 0.770055s;"></div><div class="star" style="width: 0.913695px; height: 0.913695px; top: 96.339%; left: 28.223%; animation-duration: 4.23658s; animation-delay: 1.75287s;"></div><div class="star" style="width: 1.31016px; height: 1.31016px; top: 7.01721%; left: 53.1689%; animation-duration: 3.82132s; animation-delay: 3.98625s;"></div><div class="star" style="width: 2.09421px; height: 2.09421px; top: 73.0657%; left: 15.7156%; animation-duration: 2.45959s; animation-delay: 0.255335s;"></div><div class="star" style="width: 1.50068px; height: 1.50068px; top: 64.877%; left: 68.4039%; animation-duration: 2.15637s; animation-delay: 2.04163s;"></div><div class="star" style="width: 1.58122px; height: 1.58122px; top: 86.9488%; left: 77.7818%; animation-duration: 2.00048s; animation-delay: 0.911764s;"></div><div class="star" style="width: 2.37763px; height: 2.37763px; top: 83.1477%; left: 83.689%; animation-duration: 3.05514s; animation-delay: 0.656338s;"></div><div class="star" style="width: 2.4516px; height: 2.4516px; top: 11.2194%; left: 49.8648%; animation-duration: 5.8251s; animation-delay: 2.539s;"></div><div class="star" style="width: 1.20796px; height: 1.20796px; top: 74.5989%; left: 33.8157%; animation-duration: 4.42165s; animation-delay: 0.979711s;"></div><div class="star" style="width: 1.49358px; height: 1.49358px; top: 40.6254%; left: 10.9271%; animation-duration: 5.00829s; animation-delay: 0.785455s;"></div><div class="star" style="width: 2.45538px; height: 2.45538px; top: 64.2945%; left: 59.2557%; animation-duration: 5.76515s; animation-delay: 3.14632s;"></div><div class="star" style="width: 2.37356px; height: 2.37356px; top: 0.116544%; left: 0.431073%; animation-duration: 4.93715s; animation-delay: 2.15428s;"></div><div class="star" style="width: 0.736556px; height: 0.736556px; top: 28.174%; left: 88.6352%; animation-duration: 4.13181s; animation-delay: 3.59546s;"></div><div class="star" style="width: 0.657408px; height: 0.657408px; top: 15.4379%; left: 23.13%; animation-duration: 2.32691s; animation-delay: 1.71329s;"></div><div class="star" style="width: 2.01493px; height: 2.01493px; top: 38.2451%; left: 38.2587%; animation-duration: 2.16062s; animation-delay: 0.141075s;"></div><div class="star" style="width: 1.87105px; height: 1.87105px; top: 84.2837%; left: 40.6657%; animation-duration: 5.3934s; animation-delay: 3.31691s;"></div><div class="star" style="width: 1.01666px; height: 1.01666px; top: 4.20334%; left: 59.7387%; animation-duration: 4.82714s; animation-delay: 2.63467s;"></div><div class="star" style="width: 1.60244px; height: 1.60244px; top: 5.88444%; left: 36.057%; animation-duration: 5.8086s; animation-delay: 3.67304s;"></div><div class="star" style="width: 2.00498px; height: 2.00498px; top: 27.943%; left: 58.5383%; animation-duration: 2.13955s; animation-delay: 1.87108s;"></div><div class="star" style="width: 1.57346px; height: 1.57346px; top: 84.5588%; left: 32.1222%; animation-duration: 3.65701s; animation-delay: 0.644299s;"></div><div class="star" style="width: 1.66464px; height: 1.66464px; top: 85.7786%; left: 24.9355%; animation-duration: 4.07328s; animation-delay: 3.92914s;"></div><div class="star" style="width: 1.37521px; height: 1.37521px; top: 42.8524%; left: 68.3871%; animation-duration: 3.21834s; animation-delay: 3.022s;"></div><div class="star" style="width: 1.94161px; height: 1.94161px; top: 24.877%; left: 70.3741%; animation-duration: 2.84348s; animation-delay: 2.86694s;"></div><div class="star" style="width: 2.26306px; height: 2.26306px; top: 98.5271%; left: 89.6401%; animation-duration: 3.00997s; animation-delay: 0.209886s;"></div><div class="star" style="width: 0.659834px; height: 0.659834px; top: 68.3251%; left: 61.3846%; animation-duration: 3.14913s; animation-delay: 1.82708s;"></div><div class="star" style="width: 0.99676px; height: 0.99676px; top: 67.5688%; left: 97.4553%; animation-duration: 5.35368s; animation-delay: 3.22702s;"></div><div class="star" style="width: 2.4825px; height: 2.4825px; top: 28.2558%; left: 83.5895%; animation-duration: 5.36388s; animation-delay: 2.10743s;"></div><div class="star" style="width: 0.617683px; height: 0.617683px; top: 97.3212%; left: 37.605%; animation-duration: 4.63141s; animation-delay: 3.44511s;"></div><div class="star" style="width: 1.64919px; height: 1.64919px; top: 66.1967%; left: 79.4487%; animation-duration: 2.56116s; animation-delay: 2.5133s;"></div><div class="star" style="width: 1.16725px; height: 1.16725px; top: 60.5275%; left: 18.8469%; animation-duration: 2.15932s; animation-delay: 0.674847s;"></div><div class="star" style="width: 0.81323px; height: 0.81323px; top: 46.9381%; left: 59.5584%; animation-duration: 2.38643s; animation-delay: 1.343s;"></div><div class="star" style="width: 1.38375px; height: 1.38375px; top: 95.074%; left: 83.5277%; animation-duration: 2.03637s; animation-delay: 1.23255s;"></div><div class="star" style="width: 1.09535px; height: 1.09535px; top: 15.1428%; left: 54.415%; animation-duration: 4.30626s; animation-delay: 0.759373s;"></div><div class="star" style="width: 0.810125px; height: 0.810125px; top: 55.2637%; left: 17.0257%; animation-duration: 5.33479s; animation-delay: 1.21918s;"></div><div class="star" style="width: 1.91811px; height: 1.91811px; top: 90.5048%; left: 2.55543%; animation-duration: 3.63761s; animation-delay: 2.33953s;"></div><div class="star" style="width: 1.42873px; height: 1.42873px; top: 8.71345%; left: 36.6746%; animation-duration: 5.67268s; animation-delay: 3.76091s;"></div><div class="star" style="width: 1.58893px; height: 1.58893px; top: 33.8671%; left: 12.9398%; animation-duration: 2.28932s; animation-delay: 3.45858s;"></div><div class="star" style="width: 1.0816px; height: 1.0816px; top: 44.3506%; left: 45.7653%; animation-duration: 5.29086s; animation-delay: 1.88116s;"></div><div class="star" style="width: 1.84662px; height: 1.84662px; top: 25.5373%; left: 35.9926%; animation-duration: 4.79779s; animation-delay: 1.73286s;"></div><div class="star" style="width: 2.00682px; height: 2.00682px; top: 34.4034%; left: 30.8016%; animation-duration: 2.18484s; animation-delay: 3.56547s;"></div><div class="star" style="width: 2.30625px; height: 2.30625px; top: 38.0646%; left: 23.5159%; animation-duration: 5.47083s; animation-delay: 2.99949s;"></div><div class="star" style="width: 2.02625px; height: 2.02625px; top: 93.8994%; left: 65.9229%; animation-duration: 2.74947s; animation-delay: 0.916027s;"></div><div class="star" style="width: 1.95409px; height: 1.95409px; top: 1.58868%; left: 55.9508%; animation-duration: 2.94653s; animation-delay: 1.6343s;"></div><div class="star" style="width: 1.74783px; height: 1.74783px; top: 90.3563%; left: 39.813%; animation-duration: 3.52472s; animation-delay: 2.6425s;"></div><div class="star" style="width: 2.09557px; height: 2.09557px; top: 62.0572%; left: 72.1273%; animation-duration: 2.47527s; animation-delay: 0.143582s;"></div><div class="star" style="width: 1.26704px; height: 1.26704px; top: 66.9744%; left: 55.5125%; animation-duration: 3.28444s; animation-delay: 3.58287s;"></div><div class="star" style="width: 1.18765px; height: 1.18765px; top: 89.4759%; left: 97.955%; animation-duration: 5.04363s; animation-delay: 0.796462s;"></div><div class="star" style="width: 1.82316px; height: 1.82316px; top: 15.6419%; left: 30.3662%; animation-duration: 3.93624s; animation-delay: 1.20531s;"></div><div class="star" style="width: 1.41551px; height: 1.41551px; top: 53.9196%; left: 34.9051%; animation-duration: 2.47155s; animation-delay: 1.97154s;"></div><div class="star" style="width: 1.49302px; height: 1.49302px; top: 25.1283%; left: 8.58481%; animation-duration: 4.73523s; animation-delay: 3.39053s;"></div><div class="star" style="width: 1.40292px; height: 1.40292px; top: 85.1471%; left: 3.25169%; animation-duration: 5.04497s; animation-delay: 1.54178s;"></div><div class="star" style="width: 1.92987px; height: 1.92987px; top: 61.3951%; left: 7.38388%; animation-duration: 2.48617s; animation-delay: 2.03996s;"></div><div class="star" style="width: 1.68239px; height: 1.68239px; top: 99.9325%; left: 83.1602%; animation-duration: 3.48372s; animation-delay: 0.805349s;"></div><div class="star" style="width: 1.76987px; height: 1.76987px; top: 55.9249%; left: 99.1754%; animation-duration: 4.45359s; animation-delay: 1.63953s;"></div><div class="star" style="width: 0.823653px; height: 0.823653px; top: 10.8254%; left: 46.4586%; animation-duration: 2.62345s; animation-delay: 2.86811s;"></div><div class="star" style="width: 0.506086px; height: 0.506086px; top: 89.2049%; left: 80.7466%; animation-duration: 5.65806s; animation-delay: 0.923867s;"></div><div class="star" style="width: 2.06118px; height: 2.06118px; top: 91.7405%; left: 4.62135%; animation-duration: 3.04879s; animation-delay: 3.32651s;"></div><div class="star" style="width: 1.69442px; height: 1.69442px; top: 11.2332%; left: 7.93412%; animation-duration: 2.22472s; animation-delay: 2.08014s;"></div><div class="star" style="width: 1.29329px; height: 1.29329px; top: 26.5285%; left: 84.7234%; animation-duration: 3.75703s; animation-delay: 0.627144s;"></div><div class="star" style="width: 1.45593px; height: 1.45593px; top: 57.5119%; left: 36.0949%; animation-duration: 4.76327s; animation-delay: 0.722068s;"></div><div class="star" style="width: 0.597843px; height: 0.597843px; top: 19.4479%; left: 54.8953%; animation-duration: 4.72922s; animation-delay: 3.87562s;"></div><div class="star" style="width: 2.18251px; height: 2.18251px; top: 47.0186%; left: 16.9456%; animation-duration: 4.66788s; animation-delay: 2.46506s;"></div><div class="star" style="width: 1.40424px; height: 1.40424px; top: 29.5982%; left: 4.57459%; animation-duration: 2.18195s; animation-delay: 2.2296s;"></div><div class="star" style="width: 1.52512px; height: 1.52512px; top: 0.277912%; left: 55.9251%; animation-duration: 4.64629s; animation-delay: 1.84486s;"></div><div class="star" style="width: 1.02585px; height: 1.02585px; top: 23.083%; left: 91.2212%; animation-duration: 2.7654s; animation-delay: 0.0119726s;"></div></div>
+
+<!-- Music toggle -->
+<button class="music-btn" id="musicBtn" title="Toggle music">🎵</button>
+
+<!-- Audio -->
+<audio id="bgMusic" loop="">
+  <source src="music.mp3" type="audio/mpeg">
+</audio>
+
+<!-- Slides -->
+<div class="slides" id="slides">
+
+  <!-- Slide 1 -->
+  <div class="slide">
+    <div class="slide-bg"></div>
+    <div class="slide-inner">
+      <div class="photo-frame">
+        <img class="photo" src="images/old.jpg" alt="Old photo">
+      </div>
+      <div class="slide-text">
+        <div class="slide-number">Who Knew?</div>
+        <div class="slide-title">Who Knew this<br><em>cute little girl</em> will rule my life for 8 years?</div>
+        <div class="slide-quote">
+          Baby, from the day I saw you on Freshers' Day, I have never admired any other girl... When I was with you and when I was not, you were always there with me, running through my mind all these 8 years..
+        </div>
+        <div class="slide-caption">You changed everything ✦</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide 2 -->
+  <div class="slide">
+    <div class="slide-bg"></div>
+    <div class="slide-inner">
+      <div class="photo-frame">
+        <img class="photo" src="images/hug.jpg" alt="Hug photo">
+      </div>
+      <div class="slide-text">
+        <div class="slide-number">Just a dumb boy</div>
+        <div class="slide-title">6 years one thought <br> <em>how can i be </em><br>so dumb</div>
+        <div class="slide-quote">
+          All these years, Whenever i saw this picture, I only had one thought in my mind: how can I be so dumb to let go of this? This was my happy place and when seas of sadness came over me, I let go of the only person who could get me through it (we know who the champion swimmer is), thinking "How will I make her happy when I am depressed?" But I didn't have the maturity to realize that it's okay to be sad and help your partner in difficult times. That 6-years younger Akash was too ashamed of sharing such sad things that were happening back home.
+        </div>
+        <div class="slide-caption">Can you forgive that dumb boy? ✦</div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- Slide 3 -->
+  <div class="slide">
+    <div class="slide-bg"></div>
+    <div class="slide-inner">
+      <div class="photo-frame">
+        <img class="photo" src="images/ishqshava.jpg" alt="ishqshava photo">
+      </div>
+      <div class="slide-text">
+        <div class="slide-number">This should be illegal</div>
+        <div class="slide-title">zara zara zara zara <br><em>pass</em> tou aa</div>
+        <div class="slide-quote">
+          NASA is still trying to figure out how someone can look cute and smoking hot at the same time. The things I have thought of doing to you whenever I have looked at this picture are so unholyyy.
+        </div>
+        <div class="slide-caption">"Guess" who is removing that T shirt off your body someday ✦</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide 4 -->
+  <div class="slide">
+    <div class="slide-bg"></div>
+    <div class="slide-inner">
+      <div class="photo-frame">
+        <img class="photo" src="images/whiteandblack.jpg" alt="whiteandblack photo">
+      </div>
+      <div class="slide-text">
+        <div class="slide-number">You are my dream girl</div>
+        <div class="slide-title">Is this <br><em>heaven</em> or am i <br>dreaming</div>
+        <div class="slide-quote">
+          The number of times I have looked at this picture, you would never believe. You look so pretty in this fit.. You know what pretty word is also underrated for you, I need a new word... You look soooo preetilicious in this picture, like a doll, like a dream, like a goddess, like an angel, like a fairy... Okay, I will stop now.
+        </div>
+        <div class="slide-caption">yeh pic dekhke mere black and white life me colors aajate hai ✦</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide 5 -->
+  <div class="slide">
+    <div class="slide-bg"></div>
+    <div class="slide-inner">
+      <div class="photo-frame">
+        <img class="photo" src="images/saree.jpg" alt="saree photo">
+      </div>
+      <div class="slide-text">
+        <div class="slide-number">Theeee Day</div>
+        <div class="slide-title">The day I <br><em>decided that I need</em><br>to get you <em>back.</em></div>
+        <div class="slide-quote">
+          Waise tou i was thinking of getting back with you ever since mom was feeling better, but was never able to break the wall that was between us. But the day you posted this, I showed the picture to my dad and i was like i want this girl to be my wife and i need to do something about it because i want to see you in all your sarees, all my life.
+        </div>
+        <div class="slide-caption">The day you told me you would never date me again everrr in that kolkata wala cafe , i was devastated ✦</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide 6 -->
+  <div class="slide">
+    <div class="slide-bg"></div>
+    <div class="slide-inner">
+      <div class="photo-frame">
+        <img class="photo" src="images/uscubbon.jpg" alt="USCubbon photo">
+      </div>
+      <div class="slide-text">
+        <div class="slide-number">Plot Twist</div>
+        <div class="slide-title">But then <br>u came to <em>Bengaluruuuu</em></div>
+        <div class="slide-quote">
+          I knew that this was my last chance to get you back and I was ready to do anything for it. I knew I just needed to make you remember the chemistry we have and everything else will flow and it did.
+        </div>
+        <div class="slide-caption">Thank godddddd u came ✦</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide 7 -->
+  <div class="slide">
+    <div class="slide-bg"></div>
+    <div class="slide-inner">
+      <div class="photo-frame">
+        <img class="photo" src="images/gladia.jpg" alt="gladia photo">
+      </div>
+      <div class="slide-text">
+        <div class="slide-number">Gladiaa Night</div>
+        <div class="slide-title">Oh i wish i could <br><em>relive </em>the night again</div>
+        <div class="slide-quote">
+          You looked so beautiful that night, I could not stop looking at you. The dinner... the dance on my favourite songs... the session after that back home ahmm ahm ... everything was so perfect. I may invent a time machine to go back to that night again and again.
+        </div>
+        <div class="slide-caption">The 1.5 hours of wait was worth it!! ✦</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide 8 -->
+  <div class="slide">
+    <div class="slide-bg"></div>
+    <div class="slide-inner">
+      <div class="photo-frame">
+        <img class="photo" src="images/calls.jpg" alt="calls photo">
+      </div>
+      <div class="slide-text">
+        <div class="slide-number">The calls</div>
+        <div class="slide-title">The nights when i think of<em> pulling you out of the screen </em></div>
+        <div class="slide-quote">
+          The video calls we have had, the conversations, the flirting, everything has assured me that you are the one for me and let me tell you, mei jitna bhi bura hu, i can promise you no other guy will ever love you the way i do and since i am so sure I have a question to ask.
+        </div>
+        <div class="slide-caption">Cannot wait to see you again !! ✦</div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- Slide 9 — Proposal -->
+  <div class="slide proposal">
+    <div class="slide-bg"></div>
+    <div class="slide-inner">
+      <span class="proposal-heart">💕</span>
+      <div class="proposal-question sparkle">Will you be<br>my girlfriend?</div>
+      <div class="proposal-sub"><span class="proposal-again">again</span> !!!! 🌸</div>
+      <div class="proposal-buttons">
+        <button class="btn-yes" onclick="sayYes()">Yes, absolutely 💕</button>
+        <button class="btn-no" id="noBtn" onmouseover="moveNoBtn()" onclick="moveNoBtn()">Maybe no</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Navigation -->
+<div class="nav">
+  <button class="nav-arrow" onclick="prevSlide()">←</button>
+  <button class="nav-dot" onclick="goTo(0)"></button>
+  <button class="nav-dot" onclick="goTo(1)"></button>
+  <button class="nav-dot" onclick="goTo(2)"></button>
+  <button class="nav-dot" onclick="goTo(3)"></button>
+  <button class="nav-dot" onclick="goTo(4)"></button>
+  <button class="nav-dot" onclick="goTo(5)"></button>
+  <button class="nav-dot" onclick="goTo(6)"></button>
+  <button class="nav-dot" onclick="goTo(7)"></button>
+  <button class="nav-dot" onclick="goTo(8)"></button>
+  <button class="nav-arrow" onclick="nextSlide()">→</button>
+</div>
+
+<!-- Celebration overlay -->
+<div class="celebration" id="celebration">
+  <button class="close-celebration" onclick="closeCelebration()">×</button>
+  <div class="celebration-text">She said yes!!</div>
+</div>
+
+<script>
+  // Stars
+  const starsEl = document.getElementById('stars');
+  for (let i = 0; i < 120; i++) {
+    const s = document.createElement('div');
+    s.className = 'star';
+    const size = Math.random() * 2 + 0.5;
+    s.style.cssText = `width:${size}px;height:${size}px;top:${Math.random()*100}%;left:${Math.random()*100}%;animation-duration:${2+Math.random()*4}s;animation-delay:${Math.random()*4}s`;
+    starsEl.appendChild(s);
+  }
+
+  // Petals
+  const petalTypes = ['🌸','✿','❀','🌺','💮'];
+  function spawnPetal() {
+    const p = document.createElement('div');
+    p.className = 'petal';
+    p.textContent = petalTypes[Math.floor(Math.random()*petalTypes.length)];
+    p.style.cssText = `left:${Math.random()*100}%;font-size:${10+Math.random()*16}px;animation-duration:${6+Math.random()*8}s;animation-delay:${Math.random()*2}s;top:-30px`;
+    document.body.appendChild(p);
+    setTimeout(() => p.remove(), 16000);
+  }
+  setInterval(spawnPetal, 1200);
+
+  // Cursor
+  const cursor = document.getElementById('cursor');
+  const trail = document.getElementById('cursorTrail');
+  let mx = 0, my = 0;
+  document.addEventListener('mousemove', e => {
+    mx = e.clientX; my = e.clientY;
+    cursor.style.left = mx + 'px';
+    cursor.style.top = my + 'px';
+    setTimeout(() => {
+      trail.style.left = mx + 'px';
+      trail.style.top = my + 'px';
+    }, 80);
+  });
+
+  // Slides
+  let current = 0;
+  const slides = document.querySelectorAll('.slide');
+  const dots = document.querySelectorAll('.nav-dot');
+
+  // Initialize: show only slide 1
+  slides.forEach(s => s.classList.remove('active'));
+  dots.forEach(d => d.classList.remove('active'));
+  slides[0].classList.add('active');
+  dots[0].classList.add('active');
+
+  function goTo(n) {
+    slides[current].classList.remove('active');
+    dots[current].classList.remove('active');
+    current = (n + slides.length) % slides.length;
+    slides[current].classList.add('active');
+    dots[current].classList.add('active');
+    resetNoBtn(); // Reset no button position when navigating
+  }
+  function nextSlide() { goTo(current + 1); }
+  function prevSlide() { goTo(current - 1); }
+
+  // Keyboard nav only
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight') nextSlide();
+    if (e.key === 'ArrowLeft') prevSlide();
+  });
+
+  // Music
+  const music = document.getElementById('bgMusic');
+  const musicBtn = document.getElementById('musicBtn');
+  let playing = false;
+  musicBtn.addEventListener('click', () => {
+    if (playing) {
+      music.pause();
+      musicBtn.textContent = '🎵';
+      playing = false;
+    } else {
+      music.play().catch(() => {});
+      musicBtn.textContent = '🔇';
+      playing = true;
+    }
+  });
+
+  // No button runs away
+  function moveNoBtn() {
+    const btn = document.getElementById('noBtn');
+    const maxX = window.innerWidth - 120;
+    const maxY = window.innerHeight - 60;
+    btn.style.position = 'fixed';
+    btn.style.left = Math.random() * maxX + 'px';
+    btn.style.top = Math.random() * maxY + 'px';
+    btn.style.zIndex = '200';
+  }
+
+  // Reset no button position when slide changes
+  function resetNoBtn() {
+    const btn = document.getElementById('noBtn');
+    btn.style.position = '';
+    btn.style.left = '';
+    btn.style.top = '';
+    btn.style.zIndex = '';
+  }
+
+  // Spawn firecrackers
+  function spawnFirecracker() {
+    const cracker = document.createElement('div');
+    cracker.className = 'firecracker';
+    const colors = ['🔴', '🟡', '🟠', '⭐', '✨', '💥'];
+    cracker.textContent = colors[Math.floor(Math.random() * colors.length)];
+    
+    const startX = Math.random() * window.innerWidth;
+    const startY = Math.random() * window.innerHeight;
+    cracker.style.left = startX + 'px';
+    cracker.style.top = startY + 'px';
+    
+    const angle = Math.random() * Math.PI * 2;
+    const distance = 100 + Math.random() * 200;
+    const tx = Math.cos(angle) * distance;
+    const ty = Math.sin(angle) * distance;
+    
+    cracker.style.setProperty('--tx', tx + 'px');
+    cracker.style.setProperty('--ty', ty + 'px');
+    cracker.style.animation = `burst ${0.6 + Math.random() * 0.4}s ease-out forwards`;
+    
+    document.body.appendChild(cracker);
+    setTimeout(() => cracker.remove(), 1000);
+  }
+
+  // Animation intervals
+  let celebrationIntervals = [];
+
+  // Yes!
+  function sayYes() {
+    document.getElementById('celebration').classList.add('show');
+    
+    // Spawn petals continuously
+    celebrationIntervals.push(setInterval(spawnPetal, 600));
+    
+    // Spawn firecrackers continuously
+    celebrationIntervals.push(setInterval(spawnFirecracker, 100));
+  }
+
+  // Close celebration overlay
+  function closeCelebration() {
+    document.getElementById('celebration').classList.remove('show');
+    celebrationIntervals.forEach(interval => clearInterval(interval));
+    celebrationIntervals = [];
+    goTo(0); // Redirect to slide 1
+  }
+</script>
+
+
+<div class="petal" style="left: 86.2423%; font-size: 22.1621px; animation-duration: 13.315s; animation-delay: 1.5204s; top: -30px;">💮</div><div class="petal" style="left: 60.192%; font-size: 11.8566px; animation-duration: 12.0965s; animation-delay: 0.348139s; top: -30px;">❀</div><div class="petal" style="left: 24.2864%; font-size: 13.9112px; animation-duration: 7.59955s; animation-delay: 1.7274s; top: -30px;">✿</div><div class="petal" style="left: 49.0289%; font-size: 25.7209px; animation-duration: 9.13005s; animation-delay: 1.38026s; top: -30px;">🌺</div><div class="petal" style="left: 2.31213%; font-size: 14.1386px; animation-duration: 13.4425s; animation-delay: 1.60635s; top: -30px;">💮</div><div class="petal" style="left: 63.2672%; font-size: 22.3023px; animation-duration: 8.10164s; animation-delay: 0.893659s; top: -30px;">🌸</div><div class="petal" style="left: 25.0875%; font-size: 16.3061px; animation-duration: 11.8672s; animation-delay: 1.06522s; top: -30px;">💮</div><div class="petal" style="left: 97.5424%; font-size: 19.5761px; animation-duration: 7.05124s; animation-delay: 1.19155s; top: -30px;">🌸</div><div class="petal" style="left: 93.9376%; font-size: 22.892px; animation-duration: 12.059s; animation-delay: 0.80898s; top: -30px;">💮</div><div class="petal" style="left: 54.3326%; font-size: 17.3465px; animation-duration: 13.0236s; animation-delay: 1.89817s; top: -30px;">✿</div><div class="petal" style="left: 45.9326%; font-size: 11.9621px; animation-duration: 13.6064s; animation-delay: 0.955392s; top: -30px;">🌺</div><div class="petal" style="left: 77.1131%; font-size: 13.1px; animation-duration: 12.3073s; animation-delay: 0.761779s; top: -30px;">💮</div><div class="petal" style="left: 97.9712%; font-size: 15.1881px; animation-duration: 12.1901s; animation-delay: 1.55069s; top: -30px;">❀</div></body></html>
